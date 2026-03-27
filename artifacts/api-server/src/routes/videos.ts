@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { google } from "googleapis";
-import { YoutubeTranscript } from "youtube-transcript";
+import { fetchTranscript } from "../lib/youtube-transcript";
 import {
   ListVideosQueryParams,
   ListVideosResponse,
@@ -62,7 +62,7 @@ router.get("/videos", async (req, res): Promise<void> => {
       .map((item) => item.contentDetails?.videoId)
       .filter((id): id is string => Boolean(id));
 
-    let videoDetails: Map<string, { duration: string; viewCount: string | null }> = new Map();
+    const videoDetails: Map<string, { duration: string; viewCount: string | null }> = new Map();
 
     if (videoIds.length > 0) {
       const detailsRes = await youtube.videos.list({
@@ -121,7 +121,7 @@ router.get("/videos/:videoId/transcript", async (req, res): Promise<void> => {
   const { videoId } = params.data;
 
   try {
-    let videoTitle = "";
+    let videoTitle = videoId;
     try {
       const youtube = getYouTubeClient();
       const videoRes = await youtube.videos.list({
@@ -136,13 +136,9 @@ router.get("/videos/:videoId/transcript", async (req, res): Promise<void> => {
     let transcriptData: Array<{ text: string; offset: number; duration: number }> = [];
 
     try {
-      const rawTranscript = await YoutubeTranscript.fetchTranscript(videoId);
-      transcriptData = rawTranscript.map((seg) => ({
-        text: seg.text,
-        offset: seg.offset,
-        duration: seg.duration,
-      }));
-    } catch {
+      transcriptData = await fetchTranscript(videoId);
+    } catch (transcriptErr) {
+      req.log.warn({ err: transcriptErr, videoId }, "Transcript not available");
       res.status(404).json({ error: "Transcript not available for this video. It may not have captions enabled." });
       return;
     }
