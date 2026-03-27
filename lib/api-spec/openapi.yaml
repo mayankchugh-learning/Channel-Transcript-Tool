@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: YouTube Transcripts API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: videos
+    description: YouTube video operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /videos:
+    get:
+      operationId: listVideos
+      tags: [videos]
+      summary: List all videos from the channel
+      description: Returns all videos from the YouTube channel
+      parameters:
+        - name: pageToken
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Page token for pagination
+      responses:
+        "200":
+          description: List of videos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoList"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /videos/{videoId}/transcript:
+    get:
+      operationId: getVideoTranscript
+      tags: [videos]
+      summary: Get transcript for a video
+      description: Returns the full transcript for a YouTube video
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: YouTube video ID
+      responses:
+        "200":
+          description: Video transcript
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transcript"
+        "404":
+          description: Transcript not available
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +93,79 @@ components:
           type: string
       required:
         - status
-
+    Video:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+        publishedAt:
+          type: string
+        duration:
+          type: string
+        viewCount:
+          type: ["string", "null"]
+      required:
+        - id
+        - title
+        - description
+        - thumbnailUrl
+        - publishedAt
+        - duration
+    VideoList:
+      type: object
+      properties:
+        videos:
+          type: array
+          items:
+            $ref: "#/components/schemas/Video"
+        nextPageToken:
+          type: ["string", "null"]
+        totalResults:
+          type: integer
+      required:
+        - videos
+        - totalResults
+    TranscriptSegment:
+      type: object
+      properties:
+        text:
+          type: string
+        offset:
+          type: number
+        duration:
+          type: number
+      required:
+        - text
+        - offset
+        - duration
+    Transcript:
+      type: object
+      properties:
+        videoId:
+          type: string
+        videoTitle:
+          type: string
+        segments:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranscriptSegment"
+        fullText:
+          type: string
+      required:
+        - videoId
+        - videoTitle
+        - segments
+        - fullText
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

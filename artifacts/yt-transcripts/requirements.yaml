@@ -1,0 +1,14 @@
+packages:
+  "framer-motion": "For fluid page transitions, stagger animations, and modal entering effects"
+  "date-fns": "For formatting publish dates"
+  "react-intersection-observer": "For infinite scroll detection"
+  "lucide-react": "For beautiful icons"
+
+images:
+  - path: "artifacts/yt-transcripts/public/images/hero-bg.png"
+    description: "Abstract minimal gradient mesh background in deep indigo, violet, and slate with soft light leaks and a premium, professional tech feel"
+    aspect_ratio: "16:9"
+
+notes:
+  - YouTube video duration comes in as ISO 8601 (e.g. PT1H2M10S), requires client-side parsing
+  - Search/filtering is performed client-side on the continuously loaded infinite-scroll data
